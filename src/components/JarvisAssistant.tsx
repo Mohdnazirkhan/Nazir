@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Moon, Sun, Mic, MicOff, Play, Pause, SkipBack, SkipForward, X } from 'lucide-react';
+import { Moon, Sun, Mic, MicOff, Play, Pause, SkipBack, SkipForward, X, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +15,9 @@ const JarvisAssistant = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [activeApp, setActiveApp] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(80);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
 
@@ -134,7 +137,10 @@ const JarvisAssistant = () => {
           'Show me the weather',
           'Open Notepad',
           'Search for AI news',
-          'Close current app'
+          'Close current app',
+          'Increase volume',
+          'Mute sound',
+          'Fullscreen mode'
         ];
         const randomCommand = commands[Math.floor(Math.random() * commands.length)];
         setCurrentCommand(randomCommand);
@@ -175,6 +181,20 @@ const JarvisAssistant = () => {
         response = 'Resuming media playback';
         setIsPlaying(true);
         mediaAction = 'play';
+      } else if (command.includes('volume')) {
+        if (command.includes('increase')) {
+          setVolume(prev => Math.min(100, prev + 20));
+          response = 'Increasing volume';
+        } else if (command.includes('decrease')) {
+          setVolume(prev => Math.max(0, prev - 20));
+          response = 'Decreasing volume';
+        }
+      } else if (command.includes('mute')) {
+        setIsMuted(!isMuted);
+        response = isMuted ? 'Unmuting sound' : 'Muting sound';
+      } else if (command.includes('fullscreen')) {
+        setIsFullscreen(!isFullscreen);
+        response = isFullscreen ? 'Exiting fullscreen mode' : 'Entering fullscreen mode';
       } else {
         response = 'Command understood. Executing now.';
       }
@@ -222,6 +242,11 @@ const JarvisAssistant = () => {
     processCommand(action);
   };
 
+  const handleVolumeChange = (newVolume: number) => {
+    setVolume(newVolume);
+    setIsMuted(newVolume === 0);
+  };
+
   return (
     <div className={`min-h-screen transition-colors duration-300 ${isDarkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
       {/* Top Bar */}
@@ -244,6 +269,15 @@ const JarvisAssistant = () => {
             {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
           
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsFullscreen(!isFullscreen)}
+            className={`rounded-full ${isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-gray-200 text-gray-900'}`}
+          >
+            {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+          </Button>
+          
           <div className={`px-3 py-1 rounded-full text-xs font-medium ${
             isProcessing 
               ? 'bg-yellow-500/20 text-yellow-500' 
@@ -257,7 +291,7 @@ const JarvisAssistant = () => {
       </div>
 
       {/* Main Futuristic Panel */}
-      <div className="flex flex-col items-center justify-center py-12 px-4">
+      <div className="flex flex-col items-center justify-center py-8 px-4">
         <div className="relative w-full max-w-2xl aspect-square">
           <canvas 
             ref={canvasRef} 
@@ -377,7 +411,7 @@ const JarvisAssistant = () => {
             </h2>
             <Card className={isDarkMode ? 'bg-gray-800/50' : 'bg-white'}>
               <CardContent className="p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
                     <p className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Current Media</p>
                     <p className={isDarkMode ? 'text-gray-400' : 'text-gray-500'}>
@@ -422,6 +456,28 @@ const JarvisAssistant = () => {
                     >
                       <X className="h-5 w-5" />
                     </Button>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Button 
+                      size="icon" 
+                      variant="ghost"
+                      onClick={() => setIsMuted(!isMuted)}
+                      className={isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-gray-200 text-gray-900'}
+                    >
+                      {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                    </Button>
+                    <div className="w-24">
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={isMuted ? 0 : volume}
+                        onChange={(e) => handleVolumeChange(parseInt(e.target.value))}
+                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                      />
+                    </div>
+                    <span className="text-sm w-8">{isMuted ? 0 : volume}</span>
                   </div>
                 </div>
               </CardContent>
