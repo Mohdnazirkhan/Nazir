@@ -239,7 +239,7 @@ const JarvisAssistant = () => {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className={`rounded-full ${isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200'}`}
+            className={`rounded-full ${isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-gray-200 text-gray-900'}`}
           >
             {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
@@ -279,8 +279,8 @@ const JarvisAssistant = () => {
                 isListening 
                   ? 'bg-red-500 hover:bg-red-600 animate-pulse' 
                   : isDarkMode 
-                    ? 'bg-gray-800 hover:bg-gray-700' 
-                    : 'bg-white hover:bg-gray-100'
+                    ? 'bg-gray-800 hover:bg-gray-700 text-white' 
+                    : 'bg-white hover:bg-gray-100 text-gray-900'
               } shadow-lg ${
                 isListening 
                   ? 'shadow-red-500/30' 
@@ -336,7 +336,7 @@ const JarvisAssistant = () => {
                 >
                   <CardContent className="p-4 text-center">
                     <div className="text-2xl mb-2">{app.icon}</div>
-                    <p className="text-sm font-medium">{app.name}</p>
+                    <p className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{app.name}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -363,7 +363,7 @@ const JarvisAssistant = () => {
                 >
                   <CardContent className="p-4 text-center">
                     <div className="text-2xl mb-2">{app.icon}</div>
-                    <p className="text-sm font-medium">{app.name}</p>
+                    <p className={`text-sm font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{app.name}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -379,7 +379,7 @@ const JarvisAssistant = () => {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium">Current Media</p>
+                    <p className={`font-medium ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Current Media</p>
                     <p className={isDarkMode ? 'text-gray-400' : 'text-gray-500'}>
                       {activeApp === 'YouTube' ? 'YouTube - Playing' : 'No media playing'}
                     </p>
@@ -390,14 +390,16 @@ const JarvisAssistant = () => {
                       size="icon" 
                       variant="ghost"
                       onClick={() => handleMediaControl('previous')}
-                      className={isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200'}
+                      className={isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-gray-200 text-gray-900'}
                     >
                       <SkipBack className="h-5 w-5" />
                     </Button>
                     
                     <Button 
                       size="icon" 
-                      className="rounded-full w-12 h-12"
+                      className={`rounded-full w-12 h-12 ${
+                        isDarkMode ? 'text-white' : 'text-gray-900'
+                      }`}
                       onClick={() => handleMediaControl(isPlaying ? 'pause' : 'play')}
                     >
                       {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
@@ -407,7 +409,7 @@ const JarvisAssistant = () => {
                       size="icon" 
                       variant="ghost"
                       onClick={() => handleMediaControl('next')}
-                      className={isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200'}
+                      className={isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-gray-200 text-gray-900'}
                     >
                       <SkipForward className="h-5 w-5" />
                     </Button>
@@ -416,7 +418,7 @@ const JarvisAssistant = () => {
                       size="icon" 
                       variant="ghost"
                       onClick={() => handleMediaControl('close')}
-                      className={isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-200'}
+                      className={isDarkMode ? 'hover:bg-gray-700 text-white' : 'hover:bg-gray-200 text-gray-900'}
                     >
                       <X className="h-5 w-5" />
                     </Button>
